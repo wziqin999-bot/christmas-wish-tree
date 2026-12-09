@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Wish Tree</title>
+<meta name="description" content="A 3D Christmas tree you can spin and scatter into a sky of baubles and gifts. Anyone can write a wish tag and hang it on the tree. Three styles: Classic, Ember and Magic Night.">
+<meta name="theme-color" content="#162745">
+<meta property="og:title" content="Christmas Wish Tree">
+<meta property="og:description" content="Hang your wish on this 3D Christmas tree for everyone to see.">
+<meta property="og:image" content="docs/classic.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd166' d='M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage" aria-label="A 3D Christmas tree you can drag to rotate, hung with wish cards"></div>
+
+<header class="brand">
+  <h1><span class="en">Merry Christmas</span><span class="tag" id="tagline">Hang your wish on the tree</span></h1>
+  <p id="count" aria-live="polite">Loading wishes…</p>
+</header>
+
+<button class="pill" id="listBtn" type="button" aria-haspopup="dialog">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+  <span class="lb">All wishes</span><b id="listN">0</b>
+</button>
+
+<p class="hint" id="hint">Drag to rotate, scroll or pinch to zoom, tap a tag to read it, press T to change style</p>
+
+<nav class="dock" aria-label="Tree controls">
+  <button class="db" id="openBtn" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.2"/></svg>
+    <span class="lb" id="openLb">Scatter</span>
+  </button>
+  <button class="db main" id="writeBtn" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span class="lb">Write a wish</span>
+  </button>
+  <button class="db" id="spinBtn" type="button" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>
+    <span class="lb">Spin</span>
+  </button>
+  <button class="db theme" id="themeBtn" type="button" aria-label="Change style">
+    <i class="sw" aria-hidden="true"></i><span class="lb" id="themeLb">Classic</span>
+  </button>
+  <button class="db icon" id="soundBtn" type="button" aria-pressed="true" aria-label="Bells">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>
+  </button>
+</nav>
+
+<dialog id="composer" aria-labelledby="cTitle">
+  <form class="sheet" id="cForm" method="dialog" novalidate>
+    <h2 id="cTitle">Write a wish card</h2>
+    <p class="sub">It will hang on the tree, and everyone who opens this page can read it.</p>
+    <label class="field"><span>Your name</span><input id="fName" maxlength="16" autocomplete="nickname" placeholder="e.g. Sam"></label>
+    <label class="field"><span>Your wish <em id="fCount">0 / 80</em></span>
+      <textarea id="fText" rows="3" maxlength="80" placeholder="May your new year be full of kindness and luck"></textarea></label>
+    <fieldset class="swatches">
+      <legend>Card colour</legend>
+      <label><input type="radio" name="color" value="red" checked><i style="background:#d92f46"></i>Berry red</label>
+      <label><input type="radio" name="color" value="green"><i style="background:#1a9a60"></i>Pine green</label>
+      <label><input type="radio" name="color" value="gold"><i style="background:#f6c859"></i>Candle gold</label>
+      <label><input type="radio" name="color" value="snow"><i style="background:#eaf2ff"></i>Snow white</label>
+    </fieldset>
+    <div class="row">
+      <button class="btn" type="button" id="cCancel">Cancel</button>
+      <button class="btn red" type="submit" id="cSubmit">Hang it on the tree</button>
+    </div>
+    <p class="note" id="cNote">Your name is shown with your wish.</p>
+  </form>
+</dialog>
+
+<dialog id="reader" class="reader" aria-labelledby="rMsg">
+  <div class="sheet">
+    <div class="hole"></div>
+    <p class="msg" id="rMsg"></p>
+    <p class="who" id="rWho"></p>
+    <p class="when" id="rWhen"></p>
+    <div class="row">
+      <button class="btn warn" type="button" id="rDel" hidden>Delete this card</button>
+      <button class="btn" type="button" id="rClose">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="drawer" class="drawer" aria-labelledby="dTitle">
+  <div class="dh"><h2 id="dTitle">Wishes on the tree</h2>
+    <button class="x" type="button" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ul id="list"></ul>
+  <div class="df" id="dFoot"></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<div id="loader"><div class="in">
+  <svg viewBox="0 0 24 24" fill="#ffd166"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z"/></svg>
+  <span id="loadTx">Lighting the tree…</span></div></div>
+
+<script>
+  setTimeout(function(){ if(!window.__treeReady){ var t=document.getElementById('loadTx'); if(t) t.textContent='The 3D scene didn\'t load. Check your connection and refresh the page.'; } }, 25000);
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
